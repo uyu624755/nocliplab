@@ -231,8 +231,16 @@ class $modify(NLPlayLayer, PlayLayer) {
         bool didDieLastTick = false;
         bool hasDiedThisAttempt = false;
 
+        float attemptStartPercent = 0.f;
+        float bestRunFrom = 0.f;
+        float bestRunTo = 0.f;
+        float bestRunLength = -1.f;
+        bool hasBestRun = false;
+        bool runRecorded = false;
+
         CCLayerColor* tintOverlay = nullptr;
         CCLabelBMFont* statsLabel = nullptr;
+        CCLabelBMFont* bestRunLabel = nullptr;
         CCMenuItemSpriteExtra* noclipButton = nullptr;
         ButtonSprite* noclipButtonSprite = nullptr;
     };
@@ -287,14 +295,42 @@ class $modify(NLPlayLayer, PlayLayer) {
             label->setScale(0.75f);
             m_uiLayer->addChild(label, 100);
             f->statsLabel = label;
+
+            auto bestLabel = CCLabelBMFont::create("", "chatFont.fnt");
+            bestLabel->setID("nocliplab-best-run-label"_spr);
+            bestLabel->setAnchorPoint(ccp(0.f, 1.f));
+            bestLabel->setPosition(ccp(10.f, winSize.height - 32.f));
+            bestLabel->setScale(0.65f);
+            m_uiLayer->addChild(bestLabel, 100);
+            f->bestRunLabel = bestLabel;
         }
 
+        f->attemptStartPercent = 0.f;
         updateStatsLabel();
         return true;
     }
 
+    void recordRun(float toPercent) {
+        auto f = m_fields.self();
+        if (f->runRecorded) return;
+        f->runRecorded = true;
+
+        float from = std::clamp(f->attemptStartPercent, 0.f, 100.f);
+        float to = std::clamp(toPercent, from, 100.f);
+        float length = to - from;
+        if (!f->hasBestRun || length > f->bestRunLength) {
+            f->hasBestRun = true;
+            f->bestRunLength = length;
+            f->bestRunFrom = from;
+            f->bestRunTo = to;
+        }
+    }
+
     void destroyPlayer(PlayerObject* player, GameObject* object) {
         auto f = m_fields.self();
+        if (object != m_anticheatSpike) {
+            recordRun(getCurrentPercent());
+        }
         bool noclip = Mod::get()->getSettingValue<bool>("noclip");
 
         if (noclip && player && object != m_anticheatSpike && !m_levelEndAnimationStarted) {
@@ -325,7 +361,16 @@ class $modify(NLPlayLayer, PlayLayer) {
 
     void resetLevel() {
         PlayLayer::resetLevel();
-        resetStats();
+        auto f = m_fields.self();
+        resetAttempt();
+        f->attemptStartPercent = getCurrentPercent();
+        f->runRecorded = false;
+        updateStatsLabel();
+    }
+
+    void levelComplete() {
+        recordRun(100.f);
+        PlayLayer::levelComplete();
     }
 
     void postUpdate(float dt) {
@@ -345,7 +390,7 @@ class $modify(NLPlayLayer, PlayLayer) {
         updateStatsLabel();
     }
 
-    void resetStats() {
+    void resetAttempt() {
         auto f = m_fields.self();
         f->ticksDead = 0;
         f->deaths = 0;
@@ -353,6 +398,15 @@ class $modify(NLPlayLayer, PlayLayer) {
         f->hasDiedThisTick = false;
         f->didDieLastTick = false;
         f->hasDiedThisAttempt = false;
+    }
+
+    void resetStats() {
+        resetAttempt();
+        auto f = m_fields.self();
+        f->hasBestRun = false;
+        f->bestRunLength = -1.f;
+        f->bestRunFrom = 0.f;
+        f->bestRunTo = 0.f;
         updateStatsLabel();
     }
 
@@ -382,6 +436,18 @@ class $modify(NLPlayLayer, PlayLayer) {
             accuracy * 100.0f, f->deaths
         );
         f->statsLabel->setString(text.c_str());
+
+        if (f->bestRunLabel) {
+            bool showBest = Mod::get()->getSettingValue<bool>("show-best-run") && f->hasBestRun;
+            f->bestRunLabel->setVisible(showBest);
+            if (showBest) {
+                auto bestText = fmt::format(
+                    "Best Run: {:.0f}% -> {:.0f}%",
+                    std::floor(f->bestRunFrom), std::floor(f->bestRunTo)
+                );
+                f->bestRunLabel->setString(bestText.c_str());
+            }
+        }
     }
 
     void onToggleNoclip(CCObject*) {

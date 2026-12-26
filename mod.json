@@ -8,7 +8,7 @@
 	},
 	"id": "uyu624755.nocliplab",
 	"name": "NoclipLab",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "uyu624755",
 	"description": "Noclip with accuracy/death stats, frame extrapolation, hitboxes and solid wave trail.",
 	"tags": ["cheat", "gameplay"],
@@ -57,6 +57,12 @@
 			"type": "bool",
 			"name": "Show noclip stats",
 			"description": "Shows Noclip Accuracy (%) and Noclip Deaths on screen while playing.",
+			"default": true
+		},
+		"show-best-run": {
+			"type": "bool",
+			"name": "Show Best Run (death stats)",
+			"description": "Shows the best run of the current level as start % -> end % (recorded on death or level complete).",
 			"default": true
 		},
 		"toggle-noclip": {
