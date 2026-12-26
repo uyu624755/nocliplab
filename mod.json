@@ -1,0 +1,125 @@
+{
+	"geode": "v6.2.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "uyu624755.nocliplab",
+	"name": "NoclipLab",
+	"version": "v1.0.0",
+	"developer": "uyu624755",
+	"description": "Noclip with accuracy/death stats, frame extrapolation, hitboxes and solid wave trail.",
+	"tags": ["cheat", "gameplay"],
+	"settings": {
+		"noclip-title": {
+			"type": "title",
+			"name": "Noclip"
+		},
+		"noclip": {
+			"type": "bool",
+			"name": "Enable Noclip",
+			"description": "Prevents the player from dying. Toggle in-game with the NC button or the keybind.",
+			"default": false
+		},
+		"noclip-p1": {
+			"type": "bool",
+			"name": "Noclip Player 1",
+			"default": true
+		},
+		"noclip-p2": {
+			"type": "bool",
+			"name": "Noclip Player 2",
+			"default": true
+		},
+		"noclip-tint": {
+			"type": "bool",
+			"name": "Tint on would-be death",
+			"description": "Flashes the screen red when noclip blocks a death.",
+			"default": true
+		},
+		"noclip-tint-opacity": {
+			"type": "float",
+			"name": "Tint opacity",
+			"default": 0.25,
+			"min": 0.05,
+			"max": 1.0,
+			"control": {
+				"arrows": true,
+				"arrow-step": 0.05,
+				"slider": true,
+				"slider-step": 0.05,
+				"input": false
+			}
+		},
+		"show-stats": {
+			"type": "bool",
+			"name": "Show noclip stats",
+			"description": "Shows Noclip Accuracy (%) and Noclip Deaths on screen while playing.",
+			"default": true
+		},
+		"toggle-noclip": {
+			"type": "keybind",
+			"name": "Toggle Noclip",
+			"default": "F1",
+			"category": "gameplay"
+		},
+		"reset-stats": {
+			"type": "keybind",
+			"name": "Reset Noclip Stats",
+			"default": "F2",
+			"category": "gameplay"
+		},
+		"extrapolation-title": {
+			"type": "title",
+			"name": "Frame Extrapolation"
+		},
+		"frame-extrapolation": {
+			"type": "bool",
+			"name": "Enable Frame Extrapolation",
+			"description": "Runs extra physics ticks per rendered frame to go beyond the 240 TPS limit. Use at your own risk.",
+			"default": false
+		},
+		"extrapolation-tps": {
+			"type": "int",
+			"name": "Target TPS",
+			"description": "Physics ticks per second when Frame Extrapolation is enabled.",
+			"default": 480,
+			"min": 240,
+			"max": 2000,
+			"control": {
+				"arrows": true,
+				"arrow-step": 60,
+				"slider": true,
+				"slider-step": 60,
+				"input": true
+			}
+		},
+		"hitboxes-title": {
+			"type": "title",
+			"name": "Hitboxes"
+		},
+		"hitboxes": {
+			"type": "bool",
+			"name": "Show Hitboxes",
+			"description": "Draws hitboxes for the player and nearby objects.",
+			"default": false
+		},
+		"hitbox-fill": {
+			"type": "bool",
+			"name": "Fill Hitboxes",
+			"default": false
+		},
+		"trail-title": {
+			"type": "title",
+			"name": "Trail"
+		},
+		"solid-wave-trail": {
+			"type": "bool",
+			"name": "Solid Wave Trail",
+			"description": "Makes the wave trail solid instead of fading out.",
+			"default": false
+		}
+	}
+}
