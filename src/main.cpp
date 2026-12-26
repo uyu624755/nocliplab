@@ -243,7 +243,15 @@ class $modify(NLPlayLayer, PlayLayer) {
         CCLabelBMFont* bestRunLabel = nullptr;
         CCMenuItemSpriteExtra* noclipButton = nullptr;
         ButtonSprite* noclipButtonSprite = nullptr;
+
+        CCMenuItemSpriteExtra* spPrevBtn = nullptr;
+        CCMenuItemSpriteExtra* spNextBtn = nullptr;
+        CCLabelBMFont* spLabel = nullptr;
     };
+
+    int startPosCount() const {
+        return m_startPosObjects ? static_cast<int>(m_startPosObjects->count()) : 0;
+    }
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
@@ -303,6 +311,39 @@ class $modify(NLPlayLayer, PlayLayer) {
             bestLabel->setScale(0.65f);
             m_uiLayer->addChild(bestLabel, 100);
             f->bestRunLabel = bestLabel;
+
+            auto spPrevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_02_001.png");
+            if (spPrevSpr) {
+                spPrevSpr->setScale(0.7f);
+                auto spPrev = CCMenuItemSpriteExtra::create(
+                    spPrevSpr, this, menu_selector(NLPlayLayer::onStartPosPrev)
+                );
+                spPrev->setID("nocliplab-startpos-prev"_spr);
+                spPrev->setPosition(ccp(winSize.width - 70.f, 40.f));
+                menu->addChild(spPrev);
+                f->spPrevBtn = spPrev;
+            }
+
+            auto spNextSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_02_001.png");
+            if (spNextSpr) {
+                spNextSpr->setScale(0.7f);
+                spNextSpr->setFlipX(true);
+                auto spNext = CCMenuItemSpriteExtra::create(
+                    spNextSpr, this, menu_selector(NLPlayLayer::onStartPosNext)
+                );
+                spNext->setID("nocliplab-startpos-next"_spr);
+                spNext->setPosition(ccp(winSize.width - 28.f, 40.f));
+                menu->addChild(spNext);
+                f->spNextBtn = spNext;
+            }
+
+            auto spLabel = CCLabelBMFont::create("", "chatFont.fnt");
+            spLabel->setID("nocliplab-startpos-label"_spr);
+            spLabel->setAnchorPoint(ccp(0.5f, 0.5f));
+            spLabel->setPosition(ccp(winSize.width - 49.f, 66.f));
+            spLabel->setScale(0.55f);
+            menu->addChild(spLabel);
+            f->spLabel = spLabel;
         }
 
         f->attemptStartPercent = 0.f;
@@ -418,24 +459,24 @@ class $modify(NLPlayLayer, PlayLayer) {
             f->noclipButtonSprite->setColor(noclip ? ccc3(0, 255, 0) : ccc3(255, 255, 255));
         }
 
-        if (!f->statsLabel) return;
+        if (f->statsLabel) {
+            bool show = Mod::get()->getSettingValue<bool>("show-stats") &&
+                (noclip || f->deaths > 0 || f->ticksDead > 0);
+            f->statsLabel->setVisible(show);
+            if (show) {
+                float accuracy = 1.0f;
+                if (f->timeInLevel > 0) {
+                    accuracy = 1.0f - static_cast<float>(f->ticksDead) / static_cast<float>(f->timeInLevel);
+                }
+                accuracy = std::clamp(accuracy, 0.0f, 1.0f);
 
-        bool show = Mod::get()->getSettingValue<bool>("show-stats") &&
-            (noclip || f->deaths > 0 || f->ticksDead > 0);
-        f->statsLabel->setVisible(show);
-        if (!show) return;
-
-        float accuracy = 1.0f;
-        if (f->timeInLevel > 0) {
-            accuracy = 1.0f - static_cast<float>(f->ticksDead) / static_cast<float>(f->timeInLevel);
+                auto text = fmt::format(
+                    "Noclip Accuracy: {:.2f}%  |  Noclip Deaths: {}",
+                    accuracy * 100.0f, f->deaths
+                );
+                f->statsLabel->setString(text.c_str());
+            }
         }
-        accuracy = std::clamp(accuracy, 0.0f, 1.0f);
-
-        auto text = fmt::format(
-            "Noclip Accuracy: {:.2f}%  |  Noclip Deaths: {}",
-            accuracy * 100.0f, f->deaths
-        );
-        f->statsLabel->setString(text.c_str());
 
         if (f->bestRunLabel) {
             bool showBest = Mod::get()->getSettingValue<bool>("show-best-run") && f->hasBestRun;
@@ -448,6 +489,51 @@ class $modify(NLPlayLayer, PlayLayer) {
                 f->bestRunLabel->setString(bestText.c_str());
             }
         }
+
+        int spCount = startPosCount();
+        bool showSp = Mod::get()->getSettingValue<bool>("startpos-switcher") && spCount > 0;
+        if (f->spPrevBtn) f->spPrevBtn->setVisible(showSp);
+        if (f->spNextBtn) f->spNextBtn->setVisible(showSp);
+        if (f->spLabel) {
+            f->spLabel->setVisible(showSp);
+            if (showSp) {
+                int cur = 0;
+                if (m_startPosObject && m_startPosObjects) {
+                    cur = static_cast<int>(m_startPosObjects->indexOfObject(m_startPosObject)) + 1;
+                }
+                auto spText = fmt::format("StartPos {}/{}", cur, spCount);
+                f->spLabel->setString(spText.c_str());
+            }
+        }
+    }
+
+    void switchStartPos(int dir) {
+        int count = startPosCount();
+        if (count <= 0) return;
+
+        int index = -1;
+        if (m_startPosObject) {
+            index = static_cast<int>(m_startPosObjects->indexOfObject(m_startPosObject));
+        }
+
+        int next = index + dir;
+        if (next < 0) next = count - 1;
+        if (next >= count) next = -1;
+
+        StartPosObject* target = nullptr;
+        if (next >= 0) {
+            target = static_cast<StartPosObject*>(m_startPosObjects->objectAtIndex(next));
+        }
+        this->switchToStartPosObject(target);
+        updateStatsLabel();
+    }
+
+    void onStartPosPrev(CCObject*) {
+        switchStartPos(-1);
+    }
+
+    void onStartPosNext(CCObject*) {
+        switchStartPos(1);
     }
 
     void onToggleNoclip(CCObject*) {
@@ -495,6 +581,30 @@ $on_game(Loaded) {
                 if (auto play = PlayLayer::get()) {
                     if (auto nl = base_cast<NLPlayLayer*>(play)) {
                         nl->resetStats();
+                    }
+                }
+            }
+        }
+    );
+
+    listenForKeybindSettingPresses("startpos-prev",
+        [](Keybind const& keybind, bool down, bool repeat, double timestamp) {
+            if (down && !repeat) {
+                if (auto play = PlayLayer::get()) {
+                    if (auto nl = base_cast<NLPlayLayer*>(play)) {
+                        nl->switchStartPos(-1);
+                    }
+                }
+            }
+        }
+    );
+
+    listenForKeybindSettingPresses("startpos-next",
+        [](Keybind const& keybind, bool down, bool repeat, double timestamp) {
+            if (down && !repeat) {
+                if (auto play = PlayLayer::get()) {
+                    if (auto nl = base_cast<NLPlayLayer*>(play)) {
+                        nl->switchStartPos(1);
                     }
                 }
             }

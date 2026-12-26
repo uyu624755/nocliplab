@@ -8,6 +8,7 @@ A small Geode mod menu for Geometry Dash 2.2091 with:
 - **Frame Extrapolation** (target TPS, default 480)
 - **Show Hitboxes** (player + nearby objects)
 - **Solid Wave Trail**
+- **StartPos Switcher**: on-screen `<` `>` buttons (and Q / E keybinds) in levels with StartPos objects
 - On-screen **NC** / **R** buttons for mobile (iOS/Android) and keybinds for desktop (F1 toggle noclip, F2 reset stats)
 
 Settings are in Geode's mod settings menu.

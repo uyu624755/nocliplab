@@ -8,7 +8,7 @@
 	},
 	"id": "uyu624755.nocliplab",
 	"name": "NoclipLab",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "uyu624755",
 	"description": "Noclip with accuracy/death stats, frame extrapolation, hitboxes and solid wave trail.",
 	"tags": ["cheat", "gameplay"],
@@ -126,6 +126,28 @@
 			"name": "Solid Wave Trail",
 			"description": "Makes the wave trail solid instead of fading out.",
 			"default": false
+		},
+		"startpos-title": {
+			"type": "title",
+			"name": "StartPos Switcher"
+		},
+		"startpos-switcher": {
+			"type": "bool",
+			"name": "Enable StartPos Switcher",
+			"description": "Shows < > buttons in levels that contain StartPos objects to jump between them.",
+			"default": true
+		},
+		"startpos-prev": {
+			"type": "keybind",
+			"name": "StartPos Previous",
+			"default": "Q",
+			"category": "gameplay"
+		},
+		"startpos-next": {
+			"type": "keybind",
+			"name": "StartPos Next",
+			"default": "E",
+			"category": "gameplay"
 		}
 	}
 }
